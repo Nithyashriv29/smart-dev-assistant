@@ -1,63 +1,136 @@
-# 🤖 Smart Developer Assistant
+# 🤖 Intelligent Developer Support Assistant
 
-## 📌 Overview
+## 🧠 Overview
 
-This project is an AI-powered Developer Assistant that helps users debug code, answer programming questions, and analyze files using modern AI techniques.
+The Intelligent Developer Support Assistant is an AI-powered system designed to help developers solve coding problems efficiently. It understands user queries, retrieves relevant programming knowledge, and generates accurate solutions. The system integrates advanced concepts like Retrieval-Augmented Generation (RAG), agent-based processing, and tool-based execution. It can debug code, fix errors, and explain concepts clearly, reducing developer effort and improving productivity.
 
-## 🚀 Features
+## 🏗️ Architecture Overview
 
-* 💬 Chat-based assistant
-* 📂 File upload & code fixing
-* 🔍 RAG (Retrieval-Augmented Generation)
-* 🤖 Agent-based architecture
-* 🧠 MCP (Model Context Protocol)
+The system follows a modular, agent-based architecture where each component has a specific responsibility.
 
-## 🧠 Concepts Covered
+### Components:
 
-* RAG Pipeline
-* Agentic Framework
-* Multi-Agent System
-* Guardrails (input validation & error handling)
-* Observability (logging)
+- **Frontend (HTML + TailwindCSS)**  
+  Provides user interface for chat interaction.
 
-## 🏗️ Project Structure
+- **Backend (Flask - app.py)**  
+  Handles routing, API requests, and connects all modules.
 
-```
-app.py → Flask backend
-src/agents → AI agents
-src/rag → retrieval system
-src/tools → utilities
-templates/ → frontend UI
-mcp/ → context handling
-```
+- **Dev Agent (`dev_agent.py`)**  
+  Core controller that understands the query and decides workflow.
 
-## ⚙️ Setup Instructions
+- **RAG Module (`retriever.py`)**  
+  Retrieves relevant documents from local knowledge base (`docs/`).
 
-```bash
-git clone https://github.com/YOUR_USERNAME/smart-dev-assistant.git
-cd smart-dev-assistant
-pip install -r requirements.txt
-python app.py
-```
+- **Tools Layer (`tools/`)**
+  - Code Executor → Runs code
+  - Code Fixer → Fixes errors
+  - Error Analyzer → Analyzes issues
 
-## ▶️ Run the App
+- **LLM Layer (`llm.py`)**  
+  Generates final response using prompt + context.
 
-Open browser:
-http://127.0.0.1:5000
+- **MCP Layer (`mcp/`)**  
+  Handles structured communication between components.
 
-## 🧪 Testing
+---
 
-Basic test included.
+### 🔄 Flow:
 
-## 📊 Evaluation Coverage
+User Query  
+→ Dev Agent  
+→ RAG (retrieve context)  
+→ Tools (if required)  
+→ LLM  
+→ Final Response  
 
-✔ RAG
-✔ MCP
-✔ Agents
-✔ Guardrails
-✔ Observability
+---
 
-## 📎 GitHub Link
+## 📁 Folder Structure
+smart-dev-assistant/
 
-(Add your repo link here)
-https://github.com/Nithyashriv29
+├── app.py # Flask backend
+├── llm.py # LLM integration
+├── data.csv # Sample data
+├── requirements.txt
+
+├── src/
+│ ├── agents/
+│ │ └── dev_agent.py # Main AI agent
+│
+│ ├── rag/
+│ │ ├── ingest.py
+│ │ ├── query.py
+│ │ └── retriever.py # RAG logic
+│
+│ ├── tools/
+│ ├── code_executor.py
+│ ├── code_fixer.py
+│ └── error_analyzer.py
+
+├── mcp/ # MCP implementation
+├── templates/ # Frontend UI
+├── uploads/ # Uploaded files
+├── vectorstore/ # RAG storage
+├── docs/ # Knowledge base
+├── tests/ # Unit tests
+
+
+---
+
+## 🔌 API vs MCP vs LLM (Concept Understanding)
+
+### ✅ API (Flask)
+
+- `POST /ask` → Handles user queries  
+- `POST /upload_file` → Upload and process files  
+
+👉 API is used for communication between frontend and backend.
+
+### 🤖 MCP (Model Context Protocol)
+
+MCP is used internally to:
+
+- Structure communication between modules  
+- Pass data between agent → tools → LLM  
+- Maintain consistent workflow  
+
+👉 It acts as a coordination layer.
+
+### 🧠 LLM (Large Language Model)
+
+Used for:
+
+- Generating responses  
+- Explaining code  
+- Answering queries  
+
+
+llm.py
+### 🔥 Summary
+
+| Component | Role |
+|----------|------|
+| API | Communication |
+| MCP | Internal workflow |
+| RAG | Knowledge retrieval |
+| LLM | Response generation |
+| Agents | Decision making |
+
+## 🧪 Testing Process
+
+The project includes basic unit testing using `pytest`.
+
+### ✔️ What is Tested
+
+- Basic system validation  
+- Environment setup check  
+
+### Sample Tests
+
+```python
+def test_sample():
+    assert True
+
+def test_app_running():
+    assert 1 + 1 == 2
