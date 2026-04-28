@@ -1,5 +1,6 @@
 def test_sample():
     assert True
-    
-def test_app_running():
+
+
+def test_math():
     assert 1 + 1 == 2
