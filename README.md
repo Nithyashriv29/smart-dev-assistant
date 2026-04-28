@@ -49,31 +49,31 @@ User Query
 ## 📁 Folder Structure
 smart-dev-assistant/
 
-├── app.py # Flask backend
-├── llm.py # LLM integration
-├── data.csv # Sample data
-├── requirements.txt
+    ├── app.py # Flask backend
+    ├── llm.py # LLM integration
+    ├── data.csv # Sample data
+    ├── requirements.txt
 
-├── src/
-│ ├── agents/
-│ │ └── dev_agent.py # Main AI agent
-│
-│ ├── rag/
-│ │ ├── ingest.py
-│ │ ├── query.py
-│ │ └── retriever.py # RAG logic
-│
-│ ├── tools/
-│ ├── code_executor.py
-│ ├── code_fixer.py
-│ └── error_analyzer.py
+    ├── src/
+    │ ├── agents/
+    │ │ └── dev_agent.py # Main AI agent
+    │
+    │ ├── rag/
+    │ │ ├── ingest.py
+    │ │ ├── query.py
+    │ │ └── retriever.py # RAG logic
+    │
+    │ ├── tools/
+    │ ├── code_executor.py
+    │ ├── code_fixer.py
+    │ └── error_analyzer.py
 
-├── mcp/ # MCP implementation
-├── templates/ # Frontend UI
-├── uploads/ # Uploaded files
-├── vectorstore/ # RAG storage
-├── docs/ # Knowledge base
-├── tests/ # Unit tests
+    ├── mcp/ # MCP implementation
+    ├── templates/ # Frontend UI
+    ├── uploads/ # Uploaded files
+    ├── vectorstore/ # RAG storage
+    ├── docs/ # Knowledge base
+    ├── tests/ # Unit tests
 
 
 ---
