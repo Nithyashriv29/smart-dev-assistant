@@ -1,0 +1,3 @@
+Read error message carefully.
+Check variable names.
+Use print() for debugging.

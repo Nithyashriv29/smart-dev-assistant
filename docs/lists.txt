@@ -1,0 +1,10 @@
+A list is an ordered collection.
+
+Lists are mutable.
+
+Example:
+nums = [1, 2, 3]
+nums.append(4)
+
+Access:
+print(nums[0])

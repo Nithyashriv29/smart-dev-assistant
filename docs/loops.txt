@@ -1,0 +1,17 @@
+Loops are used to repeat code.
+
+For loop:
+Used when number of iterations is known.
+
+Example:
+for i in range(5):
+    print(i)
+
+While loop:
+Runs until condition is false.
+
+Example:
+i = 0
+while i < 3:
+    print(i)
+    i += 1

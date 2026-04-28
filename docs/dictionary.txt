@@ -1,0 +1,7 @@
+Dictionary stores key-value pairs.
+
+Example:
+person = {"name": "John", "age": 20}
+
+Access:
+print(person["name"])

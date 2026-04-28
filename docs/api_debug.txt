@@ -1,0 +1,3 @@
+Check API URL and parameters.
+Use try-except to catch errors.
+Check response status code.

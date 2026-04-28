@@ -1,0 +1,8 @@
+IndexError happens when accessing invalid index.
+Example:
+a = [1,2]
+print(a[5])
+
+NameError happens when variable is not defined.
+Example:
+print(x)

@@ -1,0 +1,6 @@
+Used to read and write files.
+
+Example:
+f = open("file.txt", "r")
+data = f.read()
+f.close()

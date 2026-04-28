@@ -1,0 +1,8 @@
+Strings support many operations.
+
+Example:
+text = "hello"
+
+print(text.upper())
+print(text.lower())
+print(text.replace("h", "H"))

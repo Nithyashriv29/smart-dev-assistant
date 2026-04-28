@@ -1,0 +1,18 @@
+IndexError:
+Occurs when index is out of range.
+
+Example:
+a = [1, 2]
+print(a[5])
+
+NameError:
+Occurs when variable is not defined.
+
+Example:
+print(x)
+
+TypeError:
+Occurs when wrong data type used.
+
+Example:
+print("2" + 2)

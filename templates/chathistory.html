@@ -1,0 +1,371 @@
+
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat History - AI Developer Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981',
+                        bgDark: '#020617',
+                        bgPanel: '#0f172a',
+                        bgCard: '#1e293b',
+                        userBubble: '#3b82f6',
+                        aiBubble: '#334155',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        .prose pre {
+            background-color: #020617 !important;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.875rem;
+        }
+
+        .prose code {
+            background-color: rgba(2, 6, 23, 0.5);
+            padding: 0.125rem 0.25rem;
+            border-radius: 0.25rem;
+            font-size: 0.875em;
+        }
+
+        .prose pre code {
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+        }
+    </style>
+</head>
+
+<body class="bg-bgDark text-slate-200 h-screen flex overflow-hidden font-sans antialiased">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-bgPanel flex-col hidden md:flex flex-shrink-0 transition-all duration-300 border-r border-slate-800 shadow-xl z-20">
+        <div class="p-4 flex items-center gap-3 border-b border-slate-800">
+            <div
+                class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-bold shadow-lg">
+                AI
+            </div>
+            <h2 class="text-sm font-bold text-slate-100 tracking-wide">Dev Assistant</h2>
+        </div>
+
+        <div class="flex-1 p-3 space-y-1">
+            <a href="/dashboard"
+                class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 002.25-2.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v2.25A2.25 2.25 0 006 10.5zm0 9.75h2.25A2.25 2.25 0 0010.5 18v-2.25a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25V18A2.25 2.25 0 006 20.25zm9.75-9.75H18a2.25 2.25 0 002.25-2.25V6A2.25 2.25 0 0018 3.75h-2.25A2.25 2.25 0 0013.5 6v2.25a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="/chat"
+                class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-100 bg-slate-800 rounded-lg shadow-sm transition-colors border border-slate-700/50">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-5 h-5 text-primary">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                </svg>
+                History
+            </a>
+            <a href="/upload"
+                class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                Upload
+            </a>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <button
+                class="w-full flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                <div
+                    class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white text-xs overflow-hidden shadow-inner">
+                    <img src="https://ui-avatars.com/api/?name=User&background=334155&color=fff" alt="User"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col items-start">
+                    <span class="text-sm font-semibold">User</span>
+                    <span class="text-xs text-slate-500">Free Plan</span>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 bg-bgDark relative h-screen p-2 md:p-4">
+
+        <!-- Mobile Header -->
+        <header
+            class="md:hidden flex items-center justify-between p-3 mb-2 border border-slate-800 bg-bgPanel rounded-xl shadow-sm z-10">
+            <button class="text-slate-400 hover:text-white p-1">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
+            <h1 class="text-base font-bold text-slate-200">Chat History</h1>
+            <div class="flex items-center gap-2">
+                <form action="{{ url_for('clear_chat') if clear_chat else '#' }}" method="POST" class="m-0">
+                    <button type="submit"
+                        class="p-1.5 text-red-400 hover:text-white bg-red-500/10 hover:bg-red-500/20 rounded-md transition-colors border border-red-500/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                        </svg>
+                    </button>
+                </form>
+                <a href="{{ url_for('download_chat') if download_chat else '#' }}"
+                    class="p-1.5 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-md transition-colors border border-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                </a>
+            </div>
+        </header>
+
+        <!-- Desktop Header & Card container -->
+        <div
+            class="flex-1 flex flex-col bg-bgCard md:rounded-2xl shadow-2xl border border-slate-700/50 overflow-hidden relative">
+
+            <div
+                class="hidden md:flex items-center justify-between px-6 py-4 border-b border-slate-700/50 bg-bgCard/50 backdrop-blur-sm z-10 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(16,185,129,0.8)]"></div>
+                    <h1 class="text-lg font-bold text-slate-100">Chat History</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <form action="{{ url_for('clear_chat') if clear_chat else '#' }}" method="POST" class="m-0">
+                        <button type="submit"
+                            class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-red-400 hover:text-white bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg transition-colors shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                            </svg>
+                            Clear Chat
+                        </button>
+                    </form>
+                    <a href="{{ url_for('download_chat') if download_chat else '#' }}"
+                        class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        Download
+                    </a>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="chat-container" class="flex-1 overflow-y-auto scroll-smooth">
+                <div class="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 space-y-6 pb-4">
+
+                    {% if chat_history %}
+                    {% for msg in chat_history %}
+                    {% if msg.role == 'user' %}
+                    <div class="flex w-full justify-end">
+                        <div class="flex gap-4 max-w-[85%] md:max-w-[75%] flex-row-reverse">
+                            <div
+                                class="flex-shrink-0 w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center overflow-hidden shadow-md mt-1 border border-slate-600">
+                                <img src="https://ui-avatars.com/api/?name=User&background=334155&color=fff" alt="User"
+                                    class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex flex-col gap-1.5 w-full items-end">
+                                <div class="flex items-center gap-2 mr-1 flex-row-reverse">
+                                    <span class="text-sm font-semibold text-slate-200">You</span>
+                                    <span class="text-xs text-slate-500">{{ msg.timestamp if msg.timestamp else 'Just
+                                        now' }}</span>
+                                </div>
+                                <div
+                                    class="bg-userBubble text-white px-5 py-4 rounded-2xl rounded-tr-sm shadow-sm prose prose-invert max-w-none text-[15px] leading-relaxed">
+                                    {{ msg.content | safe }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="flex w-full justify-start">
+                        <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
+                            <div
+                                class="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white shadow-md mt-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+                                </svg>
+                            </div>
+                            <div class="flex flex-col gap-1.5 w-full">
+                                <div class="flex items-center gap-2 ml-1">
+                                    <span class="text-sm font-semibold text-slate-200">Assistant</span>
+                                    <span class="text-xs text-slate-500">{{ msg.timestamp if msg.timestamp else 'Just
+                                        now' }}</span>
+                                </div>
+                                <div
+                                    class="bg-aiBubble text-slate-200 px-5 py-4 rounded-2xl rounded-tl-sm shadow-sm border border-slate-700/50 prose prose-invert max-w-none text-[15px] leading-relaxed">
+                                    {{ msg.content | safe }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    {% else %}
+                    <!-- Empty state / Initial Welcome -->
+                    <div class="flex w-full justify-start">
+                        <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
+                            <div
+                                class="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white shadow-md mt-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+                                </svg>
+                            </div>
+                            <div class="flex flex-col gap-1.5 w-full">
+                                <div class="flex items-center gap-2 ml-1">
+                                    <span class="text-sm font-semibold text-slate-200">Assistant</span>
+                                    <span class="text-xs text-slate-500 init-time"></span>
+                                </div>
+                                <div
+                                    class="bg-aiBubble text-slate-200 px-5 py-4 rounded-2xl rounded-tl-sm shadow-sm border border-slate-700/50 prose prose-invert max-w-none text-[15px] leading-relaxed">
+                                    <p class="m-0">This is your chat history. You can continue the conversation below or
+                                        review past messages.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </div>
+                <!-- Anchor for auto-scroll -->
+                <div id="chat-bottom" class="h-6"></div>
+            </div>
+
+            <!-- Input Area Container -->
+            <div class="p-4 md:p-6 bg-bgCard border-t border-slate-700/50">
+                <div class="max-w-4xl mx-auto relative">
+                    <!-- Standard HTML Form for backend compatibility -->
+                    <form id="chat-form" action="{{ request.path }}" method="POST"
+                        class="relative flex items-end gap-2 bg-slate-900 rounded-2xl border border-slate-600 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/50 shadow-inner p-2 transition-all duration-300">
+
+                        <!-- CSRF Token placeholder if needed -->
+                        {% if csrf_token %}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% endif %}
+
+                        <button type="button"
+                            class="p-2 text-slate-400 hover:text-slate-200 transition-colors mb-0.5 rounded-xl hover:bg-slate-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                            </svg>
+                        </button>
+
+                        <textarea id="msg" name="message"
+                            class="flex-1 max-h-48 min-h-[24px] bg-transparent border-0 resize-none outline-none text-slate-200 placeholder-slate-500 py-2.5 px-2 text-[15px] leading-relaxed"
+                            placeholder="Ask anything..." rows="1" onkeydown="handleKeyDown(event)"
+                            oninput="autoResize(this)" required></textarea>
+
+                        <button type="submit" id="sendBtn"
+                            class="p-2.5 rounded-xl bg-primary hover:bg-blue-500 text-white shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 disabled:bg-slate-700 disabled:text-slate-500 disabled:shadow-none mb-0.5 group">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="w-5 h-5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-200">
+                                <path
+                                    d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="text-center mt-3 text-xs text-slate-500 font-medium">
+                        AI Developer Assistant can make mistakes. Consider verifying important information.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Auto scroll to latest message on load
+        window.onload = function () {
+            document.getElementById("chat-bottom").scrollIntoView({ behavior: "auto" });
+
+            // Set initial timestamps if empty
+            const initTimes = document.querySelectorAll('.init-time');
+            initTimes.forEach(el => {
+                if (!el.textContent.trim()) {
+                    el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+            });
+        };
+
+        const msgInput = document.getElementById("msg");
+        const sendBtn = document.getElementById("sendBtn");
+
+        // Enable/disable send button initially based on value
+        sendBtn.disabled = msgInput.value.trim() === '';
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+            sendBtn.disabled = textarea.value.trim() === '';
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                if (msgInput.value.trim() !== '') {
+                    document.getElementById('chat-form').submit();
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

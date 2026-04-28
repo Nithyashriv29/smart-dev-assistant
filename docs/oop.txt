@@ -1,0 +1,11 @@
+OOP stands for Object Oriented Programming.
+
+Class is blueprint of object.
+
+Example:
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+p = Person("John")
+print(p.name)

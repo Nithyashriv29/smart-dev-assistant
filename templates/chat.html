@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Developer Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        bgDark: '#0f172a',
+                        bgCard: '#1e293b',
+                        userBubble: '#3b82f6',
+                        aiBubble: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #chat-box { height: 400px; overflow-y: auto; border: 1px solid #333; padding: 10px; margin-bottom: 10px; } .user { text-align: right; margin: 10px; color: #38bdf8; } .bot { text-align: left; margin: 10px; color: #22c55e; } input { width: 70%; padding: 10px; } button { padding: 10px; }
+     </style>
+        
+    </style>
+</head>
+<body class="bg-bgDark text-slate-200 h-screen flex overflow-hidden font-sans antialiased">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-bgDark flex-col flex flex-shrink-0 border-r border-slate-700 shadow-xl z-20 transition-all">
+        <!-- Logo Header -->
+        <div class="p-4 flex items-center gap-3 border-b border-slate-700">
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-lg">
+                AI
+            </div>
+            <h2 class="text-sm font-bold text-slate-100 tracking-wide">Dev Assistant</h2>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebar-nav">
+            <a href="/dashboard" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-bgCard transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 002.25-2.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v2.25A2.25 2.25 0 006 10.5zm0 9.75h2.25A2.25 2.25 0 0010.5 18v-2.25a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25V18A2.25 2.25 0 006 20.25zm9.75-9.75H18a2.25 2.25 0 002.25-2.25V6A2.25 2.25 0 0018 3.75h-2.25A2.25 2.25 0 0013.5 6v2.25a2.25 2.25 0 002.25 2.25z" /></svg>
+                Dashboard
+            </a>
+            <a href="/chat" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-bgCard text-white shadow-sm transition-colors border border-slate-700">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-primary"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" /></svg>
+                Chat
+            </a>
+            <a href="/history" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-bgCard transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                History
+            </a>
+            <a href="/upload" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-bgCard transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                Upload
+            </a>
+        </nav>
+
+        <!-- User Profile -->
+        <div class="p-3 border-t border-slate-700">
+            <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-bgCard border border-slate-700">
+                <div class="w-8 h-8 rounded-full bg-slate-700 overflow-hidden shrink-0">
+                    <img src="https://ui-avatars.com/api/?name=User&background=1e293b&color=fff" alt="User" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <span class="text-sm font-medium text-slate-200 truncate">Dev User</span>
+                    <span class="text-xs text-slate-500 truncate">Pro Plan</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 flex flex-col min-w-0 bg-bgDark relative h-screen">
+        <!-- Content gets injected here -->
+    </main>
+
+    <!-- HTML TEMPLATES -->
+    
+    <!-- Chat Template -->
+    <template id="tmpl-chat">
+        <div class="flex-1 flex flex-col h-full bg-bgDark fade-in">
+            <!-- Header -->
+            <header class="flex items-center justify-between px-6 py-4 border-b border-slate-700 bg-bgDark/95 backdrop-blur z-10 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                    <h1 class="text-lg font-semibold text-slate-100">New Chat</h1>
+                </div>
+            </header>
+
+            <!-- Chat Area -->
+            <div class="flex-1 overflow-y-auto scroll-smooth" id="chat-container">
+                <div class="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 space-y-6 pb-32" id="chat-messages">
+                    <!-- Initial Greeting -->
+                    <div class="flex w-full justify-start">
+                        <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
+                            <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-md mt-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" /></svg>
+                            </div>
+                            <div class="flex flex-col gap-1 w-full">
+                                <span class="text-xs font-medium text-slate-400 ml-1">Assistant</span>
+                                <div class="bg-aiBubble text-slate-200 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-slate-700">
+                                    <p>Hello! I'm your AI Developer Assistant. How can I help you build today?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bgDark via-bgDark to-transparent pt-10">
+                <div class="max-w-4xl mx-auto relative">
+                    <div class="relative flex items-end gap-2 bg-bgCard rounded-2xl border border-slate-700 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/50 shadow-lg p-2 transition-all">
+                        <textarea id="chat-input" class="flex-1 max-h-48 min-h-[24px] bg-transparent border-0 resize-none outline-none text-slate-200 placeholder-slate-500 py-2.5 px-3 text-[15px] leading-relaxed" placeholder="Message AI Assistant..." rows="1"></textarea>
+                        <button id="send-btn" class="p-2.5 rounded-xl bg-primary hover:bg-blue-600 text-white shadow-md transition-all disabled:opacity-50 disabled:bg-slate-700 disabled:text-slate-500 mb-0.5" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" /></svg>
+                        </button>
+                    </div>
+                    <div class="text-center mt-2 text-xs text-slate-500">
+                        AI Developer Assistant can make mistakes. Consider verifying important code.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Dashboard Template -->
+    <template id="tmpl-dashboard">
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 fade-in bg-bgDark h-full">
+            <div class="max-w-6xl mx-auto space-y-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-white tracking-tight">Dashboard</h2>
+                    <p class="text-slate-400 mt-1">Overview of your AI assistant usage</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div class="bg-bgCard p-6 rounded-2xl border border-slate-700 shadow-sm flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-xl bg-blue-500/20 flex items-center justify-center text-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" /></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-400">Total Chats</p>
+                            <h3 class="text-3xl font-bold text-white">124</h3>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 2 -->
+                    <div class="bg-bgCard p-6 rounded-2xl border border-slate-700 shadow-sm flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-xl bg-green-500/20 flex items-center justify-center text-green-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-400">Errors Fixed</p>
+                            <h3 class="text-3xl font-bold text-white">42</h3>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 3 -->
+                    <div class="bg-bgCard p-6 rounded-2xl border border-slate-700 shadow-sm flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" /></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-400">Code Executed</p>
+                            <h3 class="text-3xl font-bold text-white">89</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- History Template -->
+    <template id="tmpl-history">
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 fade-in bg-bgDark h-full">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold text-white mb-6">Chat History</h2>
+                <div class="bg-bgCard border border-slate-700 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="divide-y divide-slate-700">
+                        <!-- Item -->
+                        <a href="/chat" class="history-item block px-6 py-4 hover:bg-slate-800 transition-colors group">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-bgDark border border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:border-primary/50 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" /></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-medium text-slate-200 group-hover:text-white transition-colors">How to implement OAuth2 in Python</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5">2 hours ago</p>
+                                    </div>
+                                </div>
+                                <div class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                        <!-- Item -->
+                        <a href="/chat" class="history-item block px-6 py-4 hover:bg-slate-800 transition-colors group">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-bgDark border border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:border-primary/50 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" /></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-medium text-slate-200 group-hover:text-white transition-colors">Fix Docker build issue</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5">Yesterday</p>
+                                    </div>
+                                </div>
+                                <div class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Upload Template -->
+    <template id="tmpl-upload">
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 fade-in bg-bgDark h-full flex items-center justify-center">
+            <div class="w-full max-w-2xl">
+                <h2 class="text-2xl font-bold text-white mb-6 text-center">Upload Files</h2>
+                <div id="drop-zone" class="drop-zone bg-bgCard rounded-2xl border-2 border-dashed border-slate-600 p-12 text-center transition-all cursor-pointer hover:border-primary hover:bg-slate-800">
+                    <div class="w-16 h-16 bg-bgDark rounded-full flex items-center justify-center text-primary mx-auto mb-4 border border-slate-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                    </div>
+                    <h3 class="text-lg font-medium text-slate-200 mb-1">Click to upload or drag and drop</h3>
+                    <p class="text-sm text-slate-500 mb-6">SVG, PNG, JPG, PDF or Code files</p>
+                    <input type="file" id="file-upload" class="hidden" multiple>
+                    <button class="bg-primary hover:bg-blue-600 text-white px-6 py-2.5 rounded-xl font-medium transition-colors shadow-lg shadow-primary/20" onclick="document.getElementById('file-upload').click()">
+                        Select Files
+                    </button>
+                    <div id="file-name-display" class="mt-4 text-sm font-medium text-green-400 hidden"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Application Logic -->
+    <script>
+        const routes = {
+            '/dashboard': 'tmpl-dashboard',
+            '/chat': 'tmpl-chat',
+            '/history': 'tmpl-history',
+            '/upload': 'tmpl-upload',
+        };
+
+        async function navigateTo(url, pushState = true) {
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === url) {
+                    link.className = 'sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-bgCard text-white shadow-sm transition-colors border border-slate-700';
+                    const icon = link.querySelector('svg');
+                    if(icon) icon.classList.add('text-primary');
+                } else if(href !== '#settings') {
+                    link.className = 'sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-bgCard transition-colors';
+                    const icon = link.querySelector('svg');
+                    if(icon) icon.classList.remove('text-primary');
+                }
+            });
+
+            const mainContent = document.getElementById('main-content');
+            
+            try {
+                let contentLoaded = false;
+                
+                async function navigateTo(url, pushState = true) {
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+        const href = link.getAttribute('href');
+        link.classList.remove('bg-bgCard','text-white','border','border-slate-700');
+        if (href === url) {
+            link.classList.add('bg-bgCard','text-white','border','border-slate-700');
+        }
+    });
+
+    const mainContent = document.getElementById('main-content');
+
+    const tmplId = routes[url] || 'tmpl-chat';
+    const template = document.getElementById(tmplId);
+
+    if (template) {
+        mainContent.innerHTML = template.innerHTML;
+    }
+
+    if (pushState) {
+        window.history.pushState({ url }, '', url);
+    }
+
+    initView(url);
+}
+                
+                if (!contentLoaded) {
+                    const tmplId = routes[url] || 'tmpl-chat';
+                    const template = document.getElementById(tmplId);
+                    if (template) {
+                        mainContent.innerHTML = template.innerHTML;
+                    } else {
+                        mainContent.innerHTML = '<div class="p-8 text-white">Page not found</div>';
+                    }
+                }
+
+                if (pushState) {
+                    window.history.pushState({ url }, '', url);
+                }
+
+                initView(url);
+
+            } catch (error) {
+                console.error('Navigation error:', error);
+                mainContent.innerHTML = '<div class="p-8 text-red-500">Error loading page.</div>';
+            }
+        }
+
+        function initView(url) {
+            if (url === '/chat') {
+                const chatInput = document.getElementById('chat-input');
+                const sendBtn = document.getElementById('send-btn');
+                const chatMessages = document.getElementById('chat-messages');
+
+                if (chatInput && sendBtn) {
+                    chatInput.addEventListener('input', function() {
+                        this.style.height = 'auto';
+                        this.style.height = (this.scrollHeight) + 'px';
+                        sendBtn.disabled = this.value.trim() === '';
+                    });
+
+                    chatInput.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            if (!sendBtn.disabled) sendMsg();
+                        }
+                    });
+
+                    sendBtn.addEventListener('click', sendMsg);
+
+                    async function sendMsg() {
+                        const text = chatInput.value.trim();
+                        if (!text) return;
+
+                        const userHtml = `
+                            <div class="flex w-full justify-end fade-in">
+                                <div class="flex gap-4 max-w-[85%] md:max-w-[75%] flex-row-reverse">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-bgCard border border-slate-700 flex items-center justify-center overflow-hidden shadow-md mt-1">
+                                        <img src="https://ui-avatars.com/api/?name=User&background=1e293b&color=fff" alt="User" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="flex flex-col gap-1 w-full items-end">
+                                        <span class="text-xs font-medium text-slate-400 mr-1">You</span>
+                                        <div class="bg-userBubble text-white px-5 py-3.5 rounded-2xl rounded-tr-sm text-[15px] leading-relaxed shadow-sm">
+                                            <p>${text.replace(/\n/g, '<br>')}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        chatMessages.insertAdjacentHTML('beforeend', userHtml);
+                        
+                        chatInput.value = '';
+                        chatInput.style.height = 'auto';
+                        sendBtn.disabled = true;
+                        
+                        document.getElementById('chat-container').scrollTo(0, document.getElementById('chat-container').scrollHeight);
+
+                        const loadingId = 'loading-' + Date.now();
+                        const loadingHtml = `
+                            <div id="${loadingId}" class="flex w-full justify-start fade-in">
+                                <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-md mt-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" /></svg>
+                                    </div>
+                                    <div class="flex flex-col gap-1 w-full">
+                                        <span class="text-xs font-medium text-slate-400 ml-1">Assistant</span>
+                                        <div class="bg-aiBubble text-slate-200 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-slate-700 flex items-center gap-2">
+                                            <div class="flex space-x-1">
+                                                <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
+                                                <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                                                <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                                            </div>
+                                            <span class="text-sm text-slate-400 italic">Thinking...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        chatMessages.insertAdjacentHTML('beforeend', loadingHtml);
+                        document.getElementById('chat-container').scrollTo(0, document.getElementById('chat-container').scrollHeight);
+
+                        try {
+                            const response = await fetch('/ask', {
+                            method: 'POST',
+                            headers: {
+                                       'Content-Type': 'application/json'
+                                   },
+                            body: JSON.stringify({ message: text })
+                          });
+
+                        let aiText = "Error getting response";
+
+                        try {
+                            const data = await response.json();
+                            aiText = data.response || aiText;
+                        } catch (e) {
+                        aiText = "Server returned invalid response";
+                        }
+                            const loadingEl = document.getElementById(loadingId);
+                            if (loadingEl) loadingEl.remove();
+
+                            if (!response.ok) throw new Error('Network response was not ok');
+
+                            const data = await response.json();
+                            const aiText = data.response || "No response received.";
+
+                            const aiHtml = `
+                                <div class="flex w-full justify-start fade-in">
+                                    <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
+                                        <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-md mt-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" /></svg>
+                                        </div>
+                                        <div class="flex flex-col gap-1 w-full">
+                                            <span class="text-xs font-medium text-slate-400 ml-1">Assistant</span>
+                                            <div class="bg-aiBubble text-slate-200 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-slate-700">
+                                                <p>${aiText.replace(/\n/g, '<br>')}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            chatMessages.insertAdjacentHTML('beforeend', aiHtml);
+
+                        } catch (error) {
+                            console.error('Error connecting to AI:', error);
+                            const loadingEl = document.getElementById(loadingId);
+                            if (loadingEl) loadingEl.remove();
+
+                            const errorHtml = `
+                                <div class="flex w-full justify-start fade-in">
+                                    <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
+                                        <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-red-500 flex items-center justify-center text-white shadow-md mt-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                                        </div>
+                                        <div class="flex flex-col gap-1 w-full">
+                                            <span class="text-xs font-medium text-slate-400 ml-1">System</span>
+                                            <div class="bg-red-900/20 text-red-400 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-red-500/50">
+                                                <p>Error connecting to AI</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            chatMessages.insertAdjacentHTML('beforeend', errorHtml);
+                        } finally {
+                            document.getElementById('chat-container').scrollTo(0, document.getElementById('chat-container').scrollHeight);
+                        }
+                    }
+                }
+            } else if (url === '/upload') {
+                const dropZone = document.getElementById('drop-zone');
+                const fileInput = document.getElementById('file-upload');
+                const nameDisplay = document.getElementById('file-name-display');
+
+                if (dropZone && fileInput) {
+                    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                        dropZone.addEventListener(eventName, preventDefaults, false);
+                    });
+
+                    function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+
+                    ['dragenter', 'dragover'].forEach(eventName => {
+                        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+                    });
+
+                    ['dragleave', 'drop'].forEach(eventName => {
+                        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+                    });
+
+                    dropZone.addEventListener('drop', (e) => {
+                        const dt = e.dataTransfer;
+                        const files = dt.files;
+                        handleFiles(files);
+                    });
+
+                    fileInput.addEventListener('change', function() { handleFiles(this.files); });
+
+                    function handleFiles(files) {
+                        if(files.length > 0) {
+                            const names = Array.from(files).map(f => f.name).join(', ');
+                            nameDisplay.textContent = `Selected: ${names}`;
+                            nameDisplay.classList.remove('hidden');
+                        }
+                    }
+                }
+            } else if (url === '/history') {
+                const items = document.querySelectorAll('.history-item');
+                items.forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        navigateTo('/chat');
+                    });
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href.startsWith('/')) {
+                        e.preventDefault();
+                        navigateTo(href);
+                    }
+                });
+            });
+
+            window.addEventListener('popstate', (e) => {
+                if (e.state && e.state.url) {
+                    navigateTo(e.state.url, false);
+                }
+            });
+
+            const initialRoute = window.location.pathname === '/' ? '/chat' : window.location.pathname;
+            navigateTo(routes[initialRoute] ? initialRoute : '/chat', false);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Variables store values in Python.
+Example:
+x = 10
+
+Loops repeat code.
+Example:
+for i in range(5):
+    print(i)
+
+Lists store multiple items.
+Example:
+nums = [1, 2, 3]
