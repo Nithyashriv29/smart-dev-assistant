@@ -3,7 +3,7 @@ import ollama
 def call_llm(prompt):
     try:
         res = ollama.chat(
-            model="llama3",   # 🔥 UPGRADE MODEL
+            model="phi",   # ✅ LIGHT MODEL (IMPORTANT)
             messages=[
                 {
                     "role": "system",
@@ -15,9 +15,9 @@ def call_llm(prompt):
                 }
             ],
             options={
-                "temperature": 0.3,   # 🔥 more accurate
-                "num_predict": 300    # 🔥 control length
-            }
+    "temperature": 0.2,
+    "num_predict": 100   # 🔽 reduce output length
+}
         )
 
         return res["message"]["content"]

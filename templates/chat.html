@@ -245,43 +245,25 @@
 
     <!-- Application Logic -->
     <script>
-        const routes = {
-            '/dashboard': 'tmpl-dashboard',
-            '/chat': 'tmpl-chat',
-            '/history': 'tmpl-history',
-            '/upload': 'tmpl-upload',
-        };
+const routes = {
+    '/dashboard': 'tmpl-dashboard',
+    '/chat': 'tmpl-chat',
+    '/history': 'tmpl-history',
+    '/upload': 'tmpl-upload',
+};
 
-        async function navigateTo(url, pushState = true) {
-            document.querySelectorAll('.sidebar-link').forEach(link => {
-                const href = link.getAttribute('href');
-                if (href === url) {
-                    link.className = 'sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-bgCard text-white shadow-sm transition-colors border border-slate-700';
-                    const icon = link.querySelector('svg');
-                    if(icon) icon.classList.add('text-primary');
-                } else if(href !== '#settings') {
-                    link.className = 'sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-bgCard transition-colors';
-                    const icon = link.querySelector('svg');
-                    if(icon) icon.classList.remove('text-primary');
-                }
-            });
-
-            const mainContent = document.getElementById('main-content');
-            
-            try {
-                let contentLoaded = false;
-                
-                async function navigateTo(url, pushState = true) {
+// ---------------- NAVIGATION ----------------
+function navigateTo(url, pushState = true) {
     document.querySelectorAll('.sidebar-link').forEach(link => {
         const href = link.getAttribute('href');
         link.classList.remove('bg-bgCard','text-white','border','border-slate-700');
+
         if (href === url) {
             link.classList.add('bg-bgCard','text-white','border','border-slate-700');
         }
     });
 
     const mainContent = document.getElementById('main-content');
-
     const tmplId = routes[url] || 'tmpl-chat';
     const template = document.getElementById(tmplId);
 
@@ -295,237 +277,91 @@
 
     initView(url);
 }
-                
-                if (!contentLoaded) {
-                    const tmplId = routes[url] || 'tmpl-chat';
-                    const template = document.getElementById(tmplId);
-                    if (template) {
-                        mainContent.innerHTML = template.innerHTML;
-                    } else {
-                        mainContent.innerHTML = '<div class="p-8 text-white">Page not found</div>';
-                    }
-                }
 
-                if (pushState) {
-                    window.history.pushState({ url }, '', url);
-                }
+// ---------------- INIT VIEW ----------------
+function initView(url) {
 
-                initView(url);
+    if (url === '/chat') {
 
-            } catch (error) {
-                console.error('Navigation error:', error);
-                mainContent.innerHTML = '<div class="p-8 text-red-500">Error loading page.</div>';
-            }
-        }
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatMessages = document.getElementById('chat-messages');
 
-        function initView(url) {
-            if (url === '/chat') {
-                const chatInput = document.getElementById('chat-input');
-                const sendBtn = document.getElementById('send-btn');
-                const chatMessages = document.getElementById('chat-messages');
+        if (!chatInput || !sendBtn) return;
 
-                if (chatInput && sendBtn) {
-                    chatInput.addEventListener('input', function() {
-                        this.style.height = 'auto';
-                        this.style.height = (this.scrollHeight) + 'px';
-                        sendBtn.disabled = this.value.trim() === '';
-                    });
-
-                    chatInput.addEventListener('keydown', function(e) {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            if (!sendBtn.disabled) sendMsg();
-                        }
-                    });
-
-                    sendBtn.addEventListener('click', sendMsg);
-
-                    async function sendMsg() {
-                        const text = chatInput.value.trim();
-                        if (!text) return;
-
-                        const userHtml = `
-                            <div class="flex w-full justify-end fade-in">
-                                <div class="flex gap-4 max-w-[85%] md:max-w-[75%] flex-row-reverse">
-                                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-bgCard border border-slate-700 flex items-center justify-center overflow-hidden shadow-md mt-1">
-                                        <img src="https://ui-avatars.com/api/?name=User&background=1e293b&color=fff" alt="User" class="w-full h-full object-cover">
-                                    </div>
-                                    <div class="flex flex-col gap-1 w-full items-end">
-                                        <span class="text-xs font-medium text-slate-400 mr-1">You</span>
-                                        <div class="bg-userBubble text-white px-5 py-3.5 rounded-2xl rounded-tr-sm text-[15px] leading-relaxed shadow-sm">
-                                            <p>${text.replace(/\n/g, '<br>')}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                        chatMessages.insertAdjacentHTML('beforeend', userHtml);
-                        
-                        chatInput.value = '';
-                        chatInput.style.height = 'auto';
-                        sendBtn.disabled = true;
-                        
-                        document.getElementById('chat-container').scrollTo(0, document.getElementById('chat-container').scrollHeight);
-
-                        const loadingId = 'loading-' + Date.now();
-                        const loadingHtml = `
-                            <div id="${loadingId}" class="flex w-full justify-start fade-in">
-                                <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
-                                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-md mt-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" /></svg>
-                                    </div>
-                                    <div class="flex flex-col gap-1 w-full">
-                                        <span class="text-xs font-medium text-slate-400 ml-1">Assistant</span>
-                                        <div class="bg-aiBubble text-slate-200 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-slate-700 flex items-center gap-2">
-                                            <div class="flex space-x-1">
-                                                <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
-                                                <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
-                                                <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
-                                            </div>
-                                            <span class="text-sm text-slate-400 italic">Thinking...</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                        chatMessages.insertAdjacentHTML('beforeend', loadingHtml);
-                        document.getElementById('chat-container').scrollTo(0, document.getElementById('chat-container').scrollHeight);
-
-                        try {
-                            const response = await fetch('/ask', {
-                            method: 'POST',
-                            headers: {
-                                       'Content-Type': 'application/json'
-                                   },
-                            body: JSON.stringify({ message: text })
-                          });
-
-                        let aiText = "Error getting response";
-
-                        try {
-                            const data = await response.json();
-                            aiText = data.response || aiText;
-                        } catch (e) {
-                        aiText = "Server returned invalid response";
-                        }
-                            const loadingEl = document.getElementById(loadingId);
-                            if (loadingEl) loadingEl.remove();
-
-                            if (!response.ok) throw new Error('Network response was not ok');
-
-                            const data = await response.json();
-                            const aiText = data.response || "No response received.";
-
-                            const aiHtml = `
-                                <div class="flex w-full justify-start fade-in">
-                                    <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
-                                        <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-md mt-1">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" /></svg>
-                                        </div>
-                                        <div class="flex flex-col gap-1 w-full">
-                                            <span class="text-xs font-medium text-slate-400 ml-1">Assistant</span>
-                                            <div class="bg-aiBubble text-slate-200 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-slate-700">
-                                                <p>${aiText.replace(/\n/g, '<br>')}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                            chatMessages.insertAdjacentHTML('beforeend', aiHtml);
-
-                        } catch (error) {
-                            console.error('Error connecting to AI:', error);
-                            const loadingEl = document.getElementById(loadingId);
-                            if (loadingEl) loadingEl.remove();
-
-                            const errorHtml = `
-                                <div class="flex w-full justify-start fade-in">
-                                    <div class="flex gap-4 max-w-[85%] md:max-w-[75%]">
-                                        <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-red-500 flex items-center justify-center text-white shadow-md mt-1">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                                        </div>
-                                        <div class="flex flex-col gap-1 w-full">
-                                            <span class="text-xs font-medium text-slate-400 ml-1">System</span>
-                                            <div class="bg-red-900/20 text-red-400 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-relaxed shadow-sm border border-red-500/50">
-                                                <p>Error connecting to AI</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                            chatMessages.insertAdjacentHTML('beforeend', errorHtml);
-                        } finally {
-                            document.getElementById('chat-container').scrollTo(0, document.getElementById('chat-container').scrollHeight);
-                        }
-                    }
-                }
-            } else if (url === '/upload') {
-                const dropZone = document.getElementById('drop-zone');
-                const fileInput = document.getElementById('file-upload');
-                const nameDisplay = document.getElementById('file-name-display');
-
-                if (dropZone && fileInput) {
-                    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-                        dropZone.addEventListener(eventName, preventDefaults, false);
-                    });
-
-                    function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
-
-                    ['dragenter', 'dragover'].forEach(eventName => {
-                        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
-                    });
-
-                    ['dragleave', 'drop'].forEach(eventName => {
-                        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
-                    });
-
-                    dropZone.addEventListener('drop', (e) => {
-                        const dt = e.dataTransfer;
-                        const files = dt.files;
-                        handleFiles(files);
-                    });
-
-                    fileInput.addEventListener('change', function() { handleFiles(this.files); });
-
-                    function handleFiles(files) {
-                        if(files.length > 0) {
-                            const names = Array.from(files).map(f => f.name).join(', ');
-                            nameDisplay.textContent = `Selected: ${names}`;
-                            nameDisplay.classList.remove('hidden');
-                        }
-                    }
-                }
-            } else if (url === '/history') {
-                const items = document.querySelectorAll('.history-item');
-                items.forEach(item => {
-                    item.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        navigateTo('/chat');
-                    });
-                });
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.sidebar-link').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const href = this.getAttribute('href');
-                    if (href.startsWith('/')) {
-                        e.preventDefault();
-                        navigateTo(href);
-                    }
-                });
-            });
-
-            window.addEventListener('popstate', (e) => {
-                if (e.state && e.state.url) {
-                    navigateTo(e.state.url, false);
-                }
-            });
-
-            const initialRoute = window.location.pathname === '/' ? '/chat' : window.location.pathname;
-            navigateTo(routes[initialRoute] ? initialRoute : '/chat', false);
+        chatInput.addEventListener('input', () => {
+            sendBtn.disabled = chatInput.value.trim() === '';
         });
-    </script>
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMsg();
+            }
+        });
+
+        sendBtn.addEventListener('click', sendMsg);
+
+        // ---------------- SEND MESSAGE ----------------
+        async function sendMsg() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            // USER MESSAGE
+            chatMessages.insertAdjacentHTML('beforeend', `
+                <div class="text-right text-blue-400 m-2">${text}</div>
+            `);
+
+            chatInput.value = '';
+            sendBtn.disabled = true;
+
+            // LOADING
+            const loadingId = "load-" + Date.now();
+            chatMessages.insertAdjacentHTML('beforeend', `
+                <div id="${loadingId}" class="text-gray-400 m-2">Thinking...</div>
+            `);
+
+            try {
+                const res = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+
+                const data = await res.json();
+
+                document.getElementById(loadingId)?.remove();
+
+                chatMessages.insertAdjacentHTML('beforeend', `
+                    <div class="text-green-400 m-2">${data.response}</div>
+                `);
+
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+
+                chatMessages.insertAdjacentHTML('beforeend', `
+                    <div class="text-red-400 m-2">Error connecting to AI</div>
+                `);
+
+                console.error(err);
+            }
+        }
+    }
+}
+
+// ---------------- INITIAL LOAD ----------------
+document.addEventListener('DOMContentLoaded', () => {
+
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            navigateTo(this.getAttribute('href'));
+        });
+    });
+
+    const initial = window.location.pathname === '/' ? '/chat' : window.location.pathname;
+    navigateTo(initial, false);
+});
+</script>
 </body>
 </html>

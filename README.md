@@ -119,18 +119,4 @@ llm.py
 
 ## 🧪 Testing Process
 
-The project includes basic unit testing using `pytest`.
-
-### ✔️ What is Tested
-
-- Basic system validation  
-- Environment setup check  
-
-### Sample Tests
-
-```python
-def test_sample():
-    assert True
-
-def test_app_running():
-    assert 1 + 1 == 2
+The project includes basic API-level testing using `pytest` and Flask test client.
